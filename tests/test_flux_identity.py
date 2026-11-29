@@ -1066,5 +1066,29 @@ class BelowMinus3SignTests(unittest.TestCase):
             self.assertLess(fo.float_sign(a, N=2000), 0)
 
 
+class BelowMinus3N5Tests(unittest.TestCase):
+    def test_theorem_fr_n5_step_below_minus3(self):
+        """Theorem FR: Delta_5 = G_6 - G_5 < 0 on [-15/2,-41/8], > 0 on [-81/16,-3], Delta_5' > 0 on [-41/8,-81/16] (script certifies with arb);
+        CI = pure-Python float Simpson sanity (overflow-safe product form of f_n) on a grid, plus mpmath-independent spot values."""
+        import gasket_fractional_below_minus3_n5 as fr
+
+        for a in (-7.5, -7.0, -6.5, -6.0, -5.5, -5.25, -5.125):
+            self.assertLess(fr.float_delta(a), 0)
+        for a in (-5.0625, -5.0, -4.5, -4.0, -3.5, -3.25, -3.0):
+            self.assertGreater(fr.float_delta(a), 0)
+        for a in (-5.125, -5.1, -5.0625):
+            self.assertGreater(fr.float_delta(a, d=1), 0)
+        self.assertAlmostEqual(fr.float_delta(-5.0) / 8182776366.69, 1.0, places=6)
+        self.assertAlmostEqual(fr.float_delta(-3.0) / 80701.9121543, 1.0, places=6)
+        # float f_n agrees with FL's exact rational f_n
+        import gasket_fractional_corner_h_alpha_monotone_negative as fl
+        from fractions import Fraction as Fr
+        for n in (5, 6):
+            num, den = fl.f_rational(n)
+            for t in (Fr(1, 7), Fr(3), Fr(1000), Fr(10 ** 6)):
+                ex = float(fl._peval(num, t) / fl._peval(den, t))
+                self.assertAlmostEqual(fr.f_float(n, float(t)) / ex, 1.0, places=10)
+
+
 if __name__ == "__main__":
     unittest.main()

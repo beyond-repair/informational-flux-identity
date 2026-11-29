@@ -1014,5 +1014,21 @@ class DivergenceThresholdTests(unittest.TestCase):
         self.assertAlmostEqual(a / b, 1.0, delta=1e-3)
 
 
+class FinitenessWindowTests(unittest.TestCase):
+    def test_theorem_fn_finiteness_window(self):
+        """Theorem FN (exact rationals, Sturm): D_n has no root in [0, oo) and |f_n| <= C_n t^-k_n for t >= T_n, n = 1..4 in CI
+        (n = 5, 6 in the script), so EX.1's finiteness half holds on (-2^(n-1), 1); negative control: Sturm finds the 2 roots of (t-1)(t-2)(t+1)."""
+        import gasket_fractional_finiteness_window as fn
+        from fractions import Fraction as Fr
+
+        for n in range(1, 5):
+            r = fn.certify(n)
+            self.assertTrue(r["D0pos"])
+            self.assertEqual(r["nroots"], 0)
+            self.assertTrue(r["tail"])
+        sq = fn.sturm([Fr(2), Fr(-1), Fr(-2), Fr(1)])
+        self.assertEqual(fn.var([fn.sgn(q[0]) for q in sq]) - fn.var([fn.sgn(q[-1]) for q in sq]), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

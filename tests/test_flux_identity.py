@@ -999,5 +999,20 @@ class HAlphaMonotoneNegativeTests(unittest.TestCase):
                 self.assertGreater(fl.dG_float(n, a, N=1200)[0], 0)
 
 
+class DivergenceThresholdTests(unittest.TestCase):
+    def test_theorem_fm_divergence_threshold(self):
+        """Theorem FM (exact rationals): f_n ~ c t^-(2^(n-1)+1) with positive leading coefficient and an explicit lower bound
+        f_n >= c_n t^-k_n for t >= T_n, n = 1..6, so H_n = +oo for alpha <= -2^(n-1); n = 1, 2 agree with FL.1."""
+        import gasket_fractional_divergence_threshold as fm
+
+        for n in range(1, 7):
+            r = fm.certify(n)
+            self.assertEqual(r["k"], 2 ** (n - 1) + 1)
+            self.assertTrue(r["lead_pos"])
+        self.assertEqual([fm.certify(n)["T"] for n in (1, 2, 3)], [64, 256, 2048])
+        a, b = fm.float_check(2)
+        self.assertAlmostEqual(a / b, 1.0, delta=1e-3)
+
+
 if __name__ == "__main__":
     unittest.main()

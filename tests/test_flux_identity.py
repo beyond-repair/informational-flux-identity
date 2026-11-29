@@ -974,5 +974,30 @@ class HAlphaRemainderRateTests(unittest.TestCase):
         self.assertLess(fk.lam_bar_float(13), lam)
         self.assertLess(math.log(2) / math.log(5), 0.5)
 
+
+class HAlphaMonotoneNegativeTests(unittest.TestCase):
+    def test_theorem_fl_monotone_negative_alpha(self):
+        """Theorem FL (exact rationals + pure Python floats; arb certificates in the script): on [-3, -1], H_1 = +oo (alpha <= -1)
+        and H_2 = +oo (alpha <= -2) from exact lower bounds of f_1, f_2; G_3 - G_2 and G_4 - G_3 change sign once inside the certified
+        brackets (KEPT FAILURES FL.3/FL.4 with witnesses -5/2, -3/2); G_(n+1) > G_n for n = 4..11 at the ends of [-3, -1]."""
+        import gasket_fractional_corner_h_alpha_monotone_negative as fl
+
+        self.assertEqual(fl.fl1_checks(), {"f1_identity": True, "f1_lower": True, "f2_lower": True})
+        self.assertTrue(fl.D3_LO < fl.B3_LO < fl.B3_HI < fl.D3_HI and fl.A_LO < fl.W3 < fl.D3_LO)
+        self.assertTrue(fl.D2_LO < fl.B2_LO < fl.B2_HI < fl.D2_HI and -2 < fl.W2 < fl.D2_LO)
+        self.assertTrue(all(fl.fc.small_t_ok(n) for n in range(1, 13)))
+        self.assertAlmostEqual(fl.dG_float(2, float(fl.W2), N=1200)[0], -129.89, delta=0.01)
+        self.assertAlmostEqual(fl.dG_float(3, float(fl.W3), N=1200)[0], -14712.35, delta=0.1)
+        self.assertLess(fl.dG_float(2, float(fl.B2_LO), N=1200)[0], 0)
+        self.assertGreater(fl.dG_float(2, float(fl.B2_HI), N=1200)[0], 0)
+        self.assertLess(fl.dG_float(3, float(fl.B3_LO), N=1200)[0], 0)
+        self.assertGreater(fl.dG_float(3, float(fl.B3_HI), N=1200)[0], 0)
+        for n, a in ((2, -1.15), (3, -2.075)):
+            self.assertGreater(fl.dG_float(n, a, N=1200)[1], 30)
+        for n in (4, 11):
+            for a in (-3.0, -2.0, -1.0):
+                self.assertGreater(fl.dG_float(n, a, N=1200)[0], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

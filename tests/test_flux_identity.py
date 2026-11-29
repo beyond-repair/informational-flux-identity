@@ -1041,6 +1041,19 @@ class BelowMinus3CrossingTests(unittest.TestCase):
             self.assertGreater(fo.float_sign(a, N=2000), 0)
         self.assertAlmostEqual(fo.float_sign(-3.5, N=2000) / -706257.18807, 1.0, places=3)
 
+class BelowMinus3UniqueTests(unittest.TestCase):
+    def test_theorem_fp_beta4_unique(self):
+        """Theorem FP: Delta_4' > 0 on [-7/2,-13/4] (script certifies with arb); CI = float central-difference sanity vs the certified cell lower bounds."""
+        import gasket_fractional_below_minus3_crossing as fo
+
+        h = 1e-3
+        for a, lb in ((-3.5 + 2e-3, 7.58e6), (-3.4, 5.0e5), (-3.3, 9.0e4), (-3.26, 3.6e3)):
+            d = (fo.float_sign(a + h, N=2000) - fo.float_sign(a - h, N=2000)) / (2 * h)
+            self.assertGreater(d, lb * 0.5 if lb > 1e5 else lb)
+        self.assertGreater(fo.float_sign(-3.25, N=2000), 0)
+        self.assertLess(fo.float_sign(-3.5, N=2000), 0)
+
+
 
 if __name__ == "__main__":
     unittest.main()

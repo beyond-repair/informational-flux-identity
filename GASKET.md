@@ -7185,6 +7185,14 @@ Write \(f_n=\mathcal R_n/(2(5+\psi_{n-1}(t/5)))\), \(f=\mathcal R/(2(5+\psi(t/5)
 
 **Kept limits.** Uniqueness of \(\beta_4\) and the sign of \(G_5-G_4\) between witnesses not proved (OPEN); \(n\ge5\) steps below \(-3\), \(n\ge7\) (finiteness not proved), complex \(\alpha\) OPEN. Local certificate 237.3 s wall (loaded box); CI test pure-Python float sanity. Functions on a graph, not a flux, not thrust; Stage 2 still blocked.
 
+### Theorem FP: the zero \(\beta_4\in(-\tfrac72,-\tfrac{13}4)\) of \(G_5-G_4\) is unique and simple on that bracket (FO's kept limit "uniqueness of \(\beta_4\)")
+
+**FP.1 (THEOREM, certified `arb` 256 bit + FN.2 tails; FE.3 for differentiating under the integral).** \(\Delta_4'(\alpha)=\int_0^\infty(-\ln t)\,t^{-\alpha}(f_5-f_4)\,dt>0\) for every real \(\alpha\in[-\tfrac72,-\tfrac{13}4]\) (script `scripts/gasket_fractional_below_minus3_unique.py`, exit 1 on failure). Method: FO's evaluator, \(\alpha\) an arb ball on each cell; head \(t\le5^{-30}\) by ball bound times \(\int_0^\varepsilon(-\ln t)t^{-\alpha}dt\); blocks \([5^m,5^{m+1}]\), \(m=-30..59\); tail \(t\ge5^{60}\) by \(C\,T^{1-p}(\ln T/(p-1)+1/(p-1)^2)\), \(p=a_0+k_n\). 16 cells of width \(1/64\), adaptive bisection (depth <= 4) gave 21 cells, all with certified lower bound \(>0\); the smallest is \(\Delta_4'\ge3525.35\) on \([-\tfrac{833}{256},-\tfrac{13}4]\); the first cell \([-\tfrac72,-\tfrac{223}{64}]\) has \(\ge7.58\cdot10^6\).
+**FP.2 (THEOREM, FP.1 with FO.2).** \(\Delta_4\) is strictly increasing on \([-\tfrac72,-\tfrac{13}4]\), negative at \(-\tfrac72\) and positive at \(-\tfrac{13}4\) (FO.2), so it has exactly one zero \(\beta_4\) there, simple: \(G_5<G_4\) on \([-\tfrac72,\beta_4)\), \(G_5>G_4\) on \((\beta_4,-\tfrac{13}4]\).
+**FP.3 (OBSERVED, floats).** Float central differences of Simpson-in-\(\log t\): \(\Delta_4'\approx1.09\cdot10^7\) (\(-3.5\)), \(3.29\cdot10^6\) (\(-3.4\)), \(6.25\cdot10^5\) (\(-3.3\)), \(1.73\cdot10^5\) (\(-3.26\)), \(9.2\cdot10^4\) (\(-3.25\)); consistent with FP.1.
+
+**Kept limits.** Only the bracket \([-\tfrac72,-\tfrac{13}4]\): sign of \(\Delta_4\) on \((-8,-\tfrac72)\) and \((-\tfrac{13}4,-3]\) between witnesses still OPEN (derivative bound weakens toward \(-\tfrac{13}4\); not extended); \(n\ge5\) steps below \(-3\), \(n\ge7\), complex \(\alpha\) OPEN. Local certificate 191.3 s wall (4 workers, box load ~16). CI test float sanity only. Functions on a graph, not a flux, not thrust; Stage 2 still blocked.
+
 ## Reproduce
 
 

@@ -875,5 +875,27 @@ class HAlphaMonotoneLargeNTests(unittest.TestCase):
             self.assertLess(V, U)
             self.assertGreater(L, U / 3)
 
+
+class HAlphaSecondOrderTests(unittest.TestCase):
+    def test_theorem_fi_second_order(self):
+        """Theorem FI (pure Python floats; arb W values and mpmath observations in the script): the n-free dominator
+        5^n Delta <= B, the pointwise limit 5^n Delta -> Q = -(t^2/20) f'/f + t/30, the exact IBP coefficient (2+3a)/60,
+        and the closed form V2 = (2+3a) W(a-1)/120 by float quadrature."""
+        from fractions import Fraction
+        import gasket_fractional_corner_h_alpha_second_order as fi
+
+        self.assertTrue(all(fi.V2_coef(Fraction(k, 3)) == (2 + Fraction(k, 1)) / 60 for k in range(-9, 3)))
+        for n in (6, 9):
+            for k in range(-20, 13):
+                t = 5.0 ** (k / 2)
+                if t <= 3.0 ** n:
+                    self.assertLess(fi.delta5n_float(n, t), fi.B_float(t))
+        for t in (0.1, 1.0, 10.0, 100.0):
+            self.assertLess(abs(fi.delta5n_float(12, t) - fi.Q_float(t)), 1e-4 * fi.Q_float(t))
+        for a in (-1.0, 0.0, 0.5):
+            lhs, rhs = fi.ibp_float(a, N=800)
+            self.assertLess(abs(lhs - rhs), 1e-5 * abs(rhs))
+        self.assertAlmostEqual(fi.ibp_float(0.0, N=800)[1], 71.795668675310493 / 60, places=6)
+
 if __name__ == "__main__":
     unittest.main()

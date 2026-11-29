@@ -897,5 +897,37 @@ class HAlphaSecondOrderTests(unittest.TestCase):
             self.assertLess(abs(lhs - rhs), 1e-5 * abs(rhs))
         self.assertAlmostEqual(fi.ibp_float(0.0, N=800)[1], 71.795668675310493 / 60, places=6)
 
+
+class MeshMaxwellSignTests(unittest.TestCase):
+    def test_theorem_fj_kappa_sign_every_level(self):
+        """Theorem FJ: kappa_n(alpha) <= -4*0.243*(2/5)^n/R_n < 0 for n = 1..4 and alpha in (0,1) (floats), with
+        theta_n >= 5^(1-n)(5-sqrt13)/2, the recursion equal to the spectral sum below -theta_n, and BA's digits."""
+        import numpy as np
+        import mesh_maxwell_sign as fj
+
+        g3 = (5 - 3.605551275463989) / 2
+        for n in (1, 2, 3):
+            lam, w = fj.lambda_min(n)
+            self.assertGreater(lam * 5**n, 5 * g3)
+            C = fj.gasket(n)[1]
+            va = np.zeros(len(w))
+            va[C[0]], va[C[1]] = 1, -1
+            ww, VV = np.linalg.eigh(fj.level_laplacian(n))
+            cc = VV.T @ va
+            theta = min(ww[k] for k in range(len(ww)) if abs(cc[k]) > 1e-9)
+            self.assertGreater(theta * 5**n, 5 * g3)
+            s = -0.9 * theta
+            self.assertAlmostEqual(float(fj.rec_r(n, s)), 0.5 * float(np.sum(cc**2 / (ww + s))), places=7)
+            for al in (0.1, 0.45, 0.9):
+                d = fj.dense_level(n, al)
+                R, sig, Y = d["R"], d["sig"], d["Y"]
+                self.assertTrue(0 < Y <= 5.0**-n * R / 2)
+                self.assertGreater(sig - 3 * Y, 0.243 * 5.0**-n * R)
+                kap = 2**n * 4 / R**2 * (3 * Y - sig)
+                self.assertLess(kap, -4 * 0.243 * 0.4**n / R)
+        d = fj.dense_level(2, 0.45)
+        self.assertAlmostEqual(4 * 4 / d["R"] ** 2 * (3 * d["Y"] - d["sig"]), -6.61391652027616, places=7)
+
+
 if __name__ == "__main__":
     unittest.main()

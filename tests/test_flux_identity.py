@@ -929,5 +929,50 @@ class MeshMaxwellSignTests(unittest.TestCase):
         self.assertAlmostEqual(4 * 4 / d["R"] ** 2 * (3 * d["Y"] - d["sig"]), -6.61391652027616, places=7)
 
 
+
+class HAlphaRemainderRateTests(unittest.TestCase):
+    def test_theorem_fk_remainder_rate(self):
+        """Theorem FK (pure Python; arb W/V3 enclosures and mpmath observations in the script): FK.1's small-w ratio lemma as exact
+        rational polynomial inequalities, EV.1's coefficient bound, FK.2's pointwise bound in floats where floats are accurate, and the
+        float mirror of FK.3/FK.4's cell constants on [0,1/4] and [-3/4,-1/2] from the certified W values."""
+        import math
+        import gasket_fractional_corner_h_alpha_remainder_rate as fk
+
+        self.assertTrue(fk.lemma_S_ok())
+        self.assertTrue(fk.psi_coeff_ok(30))
+        ok, worst = fk.float_fk2_check()
+        self.assertTrue(ok)
+        self.assertLess(worst, 1.0)
+        # certified W upper ends (script output, arb 128 bits), keyed by argument
+        W = {-2.0: 11291.83348549, -2.5: 199623.9636376, -3.0: 4254460.404973, -3.5: 106779495.2144, -4.0: 3096953650.650,
+             -2.75: 901713.1828498, -3.25: 20909471.69750, -3.75: 565340184.9757, -4.25: 17521517568.02, -4.75: 613875307033.8}
+        lam = fk.lam_bar_float(12)
+        self.assertLess(lam, 0.04756)
+        P3, P4 = fk.polys(12, lam, fk.float_consts())
+
+        def integ(P, a0):
+            s = 0.0
+            for (k, j), c in P.items():
+                s += c * (W[a0 - k] / 2 if j == 0 else (W[a0 - k] + W[a0 - k - j / 2]) / 2)
+            return s
+
+        C3 = 1.8 ** 12 * integ(P3, 0.0)
+        C4 = 3.0 ** 12 * integ(P4, 0.0) / 12
+        self.assertAlmostEqual(C3, 163.972, delta=0.01)
+        self.assertAlmostEqual(C4, 274.125, delta=0.01)
+        self.assertGreater(C3, W[-2.0] / 72)
+        # FI.5's observed alpha = 0 gaps (minus V2) respect C3 (5/9)^n and match V3(0) (5/9)^n, V3(0) = -18.0315957988
+        for n, obs in ((12, -0.01565), (20, -1.4e-4), (30, -4.0e-7), (40, -1.1e-9)):
+            self.assertLess(abs(obs), C3 * (5 / 9) ** n)
+            self.assertAlmostEqual(obs / (-18.0315957988 * (5 / 9) ** n), 1.0, delta=0.05)
+        # alpha = -2/3: n_* = 13 from C4[-3/4,-1/2] and |V3(-2/3)| >= 606.8976
+        C4m = 3.0 ** 12 * integ(P4, -0.75) / 12
+        self.assertAlmostEqual(C4m, 27300.5, delta=1.0)
+        self.assertGreater(606.8976, C4m * 13 * 0.6 ** 13)
+        self.assertLess(606.8976, C4m * 12 * 0.6 ** 12)
+        self.assertTrue(all((n + 1) * 0.6 ** (n + 1) < n * 0.6 ** n for n in range(13, 200)))
+        self.assertLess(fk.lam_bar_float(13), lam)
+        self.assertLess(math.log(2) / math.log(5), 0.5)
+
 if __name__ == "__main__":
     unittest.main()

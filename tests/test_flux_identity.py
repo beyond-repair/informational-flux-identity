@@ -1030,5 +1030,17 @@ class FinitenessWindowTests(unittest.TestCase):
         self.assertEqual(fn.var([fn.sgn(q[0]) for q in sq]) - fn.var([fn.sgn(q[-1]) for q in sq]), 2)
 
 
+class BelowMinus3CrossingTests(unittest.TestCase):
+    def test_theorem_fo_below_minus3_crossing(self):
+        """Theorem FO (KEPT FAILURE): G_5 - G_4 changes sign on (-7/2, -13/4); CI = pure-Python float Simpson sanity of the arb witnesses (script certifies)."""
+        import gasket_fractional_below_minus3_crossing as fo
+
+        for a in (-7.5, -4.0, -3.5):
+            self.assertLess(fo.float_sign(a, N=2000), 0)
+        for a in (-3.25, -3.0):
+            self.assertGreater(fo.float_sign(a, N=2000), 0)
+        self.assertAlmostEqual(fo.float_sign(-3.5, N=2000) / -706257.18807, 1.0, places=3)
+
+
 if __name__ == "__main__":
     unittest.main()

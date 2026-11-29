@@ -1055,5 +1055,16 @@ class BelowMinus3UniqueTests(unittest.TestCase):
 
 
 
+class BelowMinus3SignTests(unittest.TestCase):
+    def test_theorem_fq_sign_between_witnesses(self):
+        """Theorem FQ: Delta_4 > 0 on [-13/4,-3], < 0 on [-15/2,-7/2] (script certifies with arb); CI = float sanity on a grid."""
+        import gasket_fractional_below_minus3_crossing as fo
+
+        for a in (-3.25, -3.2, -3.15, -3.1, -3.05, -3.0):
+            self.assertGreater(fo.float_sign(a, N=2000), 0)
+        for a in (-7.0, -6.0, -5.0, -4.5, -4.0, -3.75, -3.6, -3.5):
+            self.assertLess(fo.float_sign(a, N=2000), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1090,5 +1090,31 @@ class BelowMinus3N5Tests(unittest.TestCase):
                 self.assertAlmostEqual(fr.f_float(n, float(t)) / ex, 1.0, places=10)
 
 
+class GeneralTailN6Tests(unittest.TestCase):
+    def test_theorem_fs_general_tail_and_n6_step(self):
+        """Theorem FS: FS.1 exact coefficient checks for n <= 6 (script does n <= 8); Delta_6 = G_7 - G_6 < 0 on [-15/2,-59/8], Delta_6' > 0 on [-59/8,-29/4],
+        > 0 on [-29/4,-3] (script certifies with arb); CI = float Simpson sanity on a grid plus the FS.1 hand bounds at sample points."""
+        import gasket_fractional_below_minus3_n5 as fr
+        import gasket_fractional_below_minus3_n6 as fs
+
+        for n in range(1, 7):
+            self.assertTrue(all(fs.fs1_check(n).values()))
+        for n in (6, 7):
+            for t in (0.5, 10.0, 1e3, 1e5, 1e6):
+                f = fr.f_float(n, t)
+                self.assertTrue(0 < f <= 1 / 30)
+                import math
+                logC = n * math.log(3) + n * 2 ** (n - 1) * math.log(5)
+                self.assertLessEqual(math.log(f), logC - (2 ** (n - 1) + 1) * math.log(t) + 1e-9)
+        for a in (-7.5, -7.45, -7.4, -7.375):
+            self.assertLess(fr.float_delta(a, n=6), 0)
+        for a in (-7.25, -7.0, -6.0, -5.0, -4.0, -3.5, -3.0):
+            self.assertGreater(fr.float_delta(a, n=6), 0)
+        for a in (-7.375, -7.35, -7.3, -7.25):
+            self.assertGreater(fr.float_delta(a, n=6, d=1), 0)
+        self.assertAlmostEqual(fr.float_delta(-3.0, n=6) / 37453.9459, 1.0, places=6)
+        self.assertAlmostEqual(fr.float_delta(-7.5, n=6) / -1.781097439e18, 1.0, places=6)
+
+
 if __name__ == "__main__":
     unittest.main()

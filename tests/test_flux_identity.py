@@ -1116,5 +1116,19 @@ class GeneralTailN6Tests(unittest.TestCase):
         self.assertAlmostEqual(fr.float_delta(-7.5, n=6) / -1.781097439e18, 1.0, places=6)
 
 
+class BelowMinus3N7Tests(unittest.TestCase):
+    def test_theorem_ft_n7_step_positive(self):
+        """Theorem FT: Delta_7 = G_8 - G_7 > 0 on [-15/2,-3] (script certifies with arb, cells of width <= 1/2); CI = float Simpson sanity on a grid
+        plus agreement with the certified-consistent values at -3 and -15/2."""
+        import gasket_fractional_below_minus3_n5 as fr
+        import gasket_fractional_below_minus3_n7 as ft
+
+        self.assertTrue(all(ft.fs1_check(7).values()))
+        for a in (-7.5, -7.25, -7.0, -6.5, -6.0, -5.0, -4.0, -3.5, -3.0):
+            self.assertGreater(fr.float_delta(a, n=7), 0)
+        self.assertAlmostEqual(fr.float_delta(-3.0, n=7) / 14298.5446, 1.0, places=6)
+        self.assertAlmostEqual(fr.float_delta(-7.5, n=7) / 5.93667138e18, 1.0, places=6)
+
+
 if __name__ == "__main__":
     unittest.main()

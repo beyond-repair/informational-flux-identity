@@ -1130,5 +1130,37 @@ class BelowMinus3N7Tests(unittest.TestCase):
         self.assertAlmostEqual(fr.float_delta(-7.5, n=7) / 5.93667138e18, 1.0, places=6)
 
 
+class PoleSideFailureTests(unittest.TestCase):
+    def test_theorem_fu_pole_side_failure_every_n(self):
+        """Theorem FU: FU.1 exact coefficient checks for n <= 4 (script does n <= 7), the rational constants and eps_n >= 1/(60+3n), the hand bounds on
+        float f_n at sample points for n = 4, 5, 6, and float Simpson signs of Delta_n just right of the pole (script certifies FU.3 with arb)."""
+        import math
+        import gasket_fractional_below_minus3_n5 as fr
+        import gasket_fractional_pole_side_failure as fu
+
+        for n in range(1, 5):
+            self.assertTrue(all(fu.exact_checks(n).values()))
+        self.assertTrue(fu.constant_checks())
+        for n in range(1, 41):
+            self.assertGreaterEqual(fu.eps(n), fu.Fr(1, 60 + 3 * n))
+            self.assertLess(fu.eps(n), 1)
+        self.assertAlmostEqual(float(fu.eps(4)), 0.0184522, places=6)
+        for n in (4, 5, 6):
+            K = 2 ** (n - 1)
+            for t in (1.0 * fu.T(n), 2.0 * fu.T(n), 5.0 * fu.T(n)):
+                lf = math.log(fr.f_float(n, t))
+                self.assertGreaterEqual(lf, math.log(100 / 429) + n * math.log(3) + n * K * math.log(5) - (K + 1) * math.log(t) - 1e-9)
+            m = n + 1
+            for t in (0.3, 7.0, 5.0 ** n, 30 * 5.0 ** n, 1e4 * 5.0 ** n):
+                w = t / 5 ** n
+                bound = math.log(3 ** m / t) - max(math.log(5), K * math.log(w), 2 * K * math.log(w / 5))
+                f = fr.f_float(m, t)
+                self.assertTrue(0 <= f <= 1 / 30)
+                if f > 0:
+                    self.assertLessEqual(math.log(f), bound + 1e-9)
+        for n, a, hi in ((4, -7.95, 1e30), (4, -7.6, 1e30), (5, -15.9, 1e17), (5, -12.0, 1e17), (5, -8.0, 1e17)):
+            self.assertLess(fr.float_delta(a, n=n, hi=hi, N=3000), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

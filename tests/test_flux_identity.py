@@ -1162,5 +1162,29 @@ class PoleSideFailureTests(unittest.TestCase):
             self.assertLess(fr.float_delta(a, n=n, hi=hi, N=3000), 0)
 
 
+class N7WindowTests(unittest.TestCase):
+    def test_theorem_fw_n7_window(self):
+        """Theorem FW: Delta_7 = G_8 - G_7 < 0 on [-64+eps_7,-41/4], Delta_7' > 0 on [-41/4,-81/8], > 0 on [-81/8,-15/2] (script certifies with arb);
+        CI = exact gap-free rational partitions joining FU.1 and FT.1, plus float Simpson signs, values and the float location of beta_7 (OBSERVED)."""
+        import gasket_fractional_below_minus3_n5 as fr
+        import gasket_fractional_n7_window as fw
+
+        self.assertTrue(fw.joins())
+        self.assertEqual(fw.END, fw.Fr(-15, 2))
+        self.assertTrue(fw.LO < fw.A < fw.B < fw.END)
+        self.assertAlmostEqual(float(fw.LO), -64 + 0.0168318, places=6)
+        for a in fw.FLOAT_NEG:
+            self.assertLess(fr.float_delta(a, n=7), 0)
+        for a in fw.FLOAT_POS:
+            self.assertGreater(fr.float_delta(a, n=7), 0)
+        for a in fw.FLOAT_SLOPE:
+            self.assertGreater(fr.float_delta(a, n=7, d=1), 0)
+        self.assertAlmostEqual(fr.float_delta(-10.25, n=7) / -3.95704182e27, 1.0, places=6)
+        self.assertAlmostEqual(fr.float_delta(-10.125, n=7) / 1.41175050e27, 1.0, places=6)
+        b = fw.float_beta()
+        self.assertTrue(float(fw.A) < b < float(fw.B))
+        self.assertAlmostEqual(b, -10.1907109, places=5)
+
+
 if __name__ == "__main__":
     unittest.main()
